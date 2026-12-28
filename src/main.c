@@ -96,9 +96,6 @@ int main(void)
 
     /* 第 3 步：加载上次保存的数据（首次运行没有数据文件，数组保持为空） */
     loadAll();
-
-    /* 第 3.5 步：根据加载到的图书建立 ISBN 索引树（二叉搜索树），加快后续查询 */
-    rebuildBookIndex();
     printf("数据加载完成：图书 %d 种，读者 %d 人，借阅记录 %d 条。\n",
            bookCount, readerCount, recordCount);
 

@@ -67,18 +67,18 @@ LMS/
 | `src/main.c` | 登录、主菜单、启动加载/退出保存 | 已完成 | 开发A（组长） |
 | `src/util.c` | `initConsole` `inputLine` `inputInt` `pauseScreen` `getToday` `daysBetween` `addDays` | 已完成 | 开发A（组长） |
 | `src/file.c` | `loadAll` `saveAll` 及 6 个内部读写函数 | 已完成 | 开发A（组长） |
-| `src/book.c` | `printBook` `findBookByIsbn` `addBook` `deleteBook` `listAllBooks` `rebuildBookIndex` `showBookIndex` + `bookMenu`（含 ISBN 二叉搜索树索引） | **已实现**（7 个） | 开发A（组长） |
+| `src/book.c` | `printBook` `findBookByIsbn` `addBook` `deleteBook` `listAllBooks` + `bookMenu`（内部用 ISBN 二叉搜索树索引加速查询，不对外展示） | **已实现**（5 个） | 开发A（组长） |
 | `src/reader.c` | `printReader` `findReaderById` `addReader` `listAllReaders` + `readerMenu` | **已实现**（4 个） | 开发B |
 | `src/borrow.c` | `printRecord` `calcFine` `borrowBook` `returnBook` `listAllRecords` + `borrowMenu` | **已实现**（5 个） | 开发A（组长） |
 | `src/stats.c` | `showHotRanking` `exportReport` + `statsMenu` | 待实现（2 个） | 开发B |
 | `oj/` | 6 道 OJ 题的题面、参考代码、算法分析、测试数据 | 已验收：42 组测试全部通过（`python oj/verify.py` 可复验） | 测试人员 |
 
-统计：`common.h` 共声明 **31 个函数**（4 个子菜单 + 9 个工具/文件函数 + 18 个业务函数），目前已完成 29 个，**还剩 `stats.c` 的 2 个业务函数待实现**。
+统计：`common.h` 共声明 **29 个函数**（4 个子菜单 + 9 个工具/文件函数 + 16 个业务函数），目前已完成 27 个，**还剩 `stats.c` 的 2 个业务函数待实现**。
 
 ## 5. 待实现清单与建议顺序
 
 **已完成（2026-12-28）**
-- 开发A：`book.c`（`printBook` `findBookByIsbn` `addBook` `deleteBook` `listAllBooks`，以及索引树 `rebuildBookIndex` `showBookIndex`）、`borrow.c`（`printRecord` `calcFine` `borrowBook` `returnBook` `listAllRecords`）
+- 开发A：`book.c`（`printBook` `findBookByIsbn` `addBook` `deleteBook` `listAllBooks`）、`borrow.c`（`printRecord` `calcFine` `borrowBook` `returnBook` `listAllRecords`）
 - 开发B：`reader.c`（`printReader` `findReaderById` `addReader` `listAllReaders`）
 
 **待实现（开发B，`stats.c`，2 个）**
