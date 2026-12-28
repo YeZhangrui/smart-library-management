@@ -70,7 +70,7 @@ LMS/
 | `src/reader.c` | `printReader` `findReaderById` `addReader` `listAllReaders` + `readerMenu` | 待实现（4 个） | 开发B |
 | `src/borrow.c` | `printRecord` `calcFine` `borrowBook` `returnBook` `listAllRecords` + `borrowMenu` | **已实现**（5 个） | 开发A（组长） |
 | `src/stats.c` | `showHotRanking` `exportReport` + `statsMenu` | 待实现（2 个） | 开发B |
-| `oj/` | OJ 题面、参考代码、测试数据 | 题面、参考代码、数据已就绪，可校对后上传 | 开发B |
+| `oj/` | OJ 题面、参考代码、测试数据 | 题面、参考代码、数据已就绪，可校对后上传 | 测试人员 |
 
 统计：`common.h` 共声明 **29 个函数**：4 个子菜单 + 9 个工具/文件函数 + 开发A 的 10 个业务函数已完成，**还剩开发B 的 6 个业务函数待实现**。
 
