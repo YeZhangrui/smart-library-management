@@ -45,17 +45,15 @@ LMS/
 │   ├── borrow.c           借阅管理模块（开发A）
 │   └── stats.c            统计与排行模块：排行榜 / 报表（开发B）
 └── oj/
-    ├── 题目清单.md        5 道 OJ 题一览（场景、知识点、难度）
-    ├── 借阅排行榜_题面.md 主推题 P1（结构体 + 排序；附完整测试数据）
-    ├── 逾期罚金_题面.md   P2：小陈的逾期罚金（只含题面与样例）
-    ├── ISBN校验_题面.md   P3：采购员周老师的 ISBN 校验
-    ├── 到期提醒_题面.md   P4：赵老师闭馆前的到期提醒
-    ├── 借阅高峰_题面.md   P5：自助借还机前的“高峰小时”
-    ├── ISBN索引树_题面.md P6：林老师的 ISBN 索引树（附参考代码）
-    ├── solution.c         P1 参考代码
-    ├── bst_solution.c     P6 参考代码
-    ├── gen_data.c         P1 正式测试文件生成程序
-    └── testdata/          P1 样例与各组测试数据（.in / .out）
+    ├── P1_借阅排行榜/        每题目录内含：题面.md、solution.c、算法分析与测试说明.md、testdata/
+    ├── P2_逾期罚金/          （testdata：sample、test01~test06、in.txt / out.txt）
+    ├── P3_ISBN校验/
+    ├── P4_到期提醒/
+    ├── P5_借阅高峰/
+    ├── P6_ISBN索引树/        （二叉搜索树）
+    ├── verify.py             一键复验：编译 6 份参考代码并逐组比对输出
+    ├── 提交说明与题目清单.md  6 道题一览、测试组数、复杂度
+    └── 验收记录.md           42 组测试的本地验收结果
 ```
 
 运行后在“当前工作目录”生成：`books.dat`、`readers.dat`、`records.dat`（二进制数据），导出报表时生成 `report.txt`（文本）。
@@ -72,7 +70,7 @@ LMS/
 | `src/reader.c` | `printReader` `findReaderById` `addReader` `listAllReaders` + `readerMenu` | 待实现（4 个） | 开发B |
 | `src/borrow.c` | `printRecord` `calcFine` `borrowBook` `returnBook` `listAllRecords` + `borrowMenu` | **已实现**（5 个） | 开发A（组长） |
 | `src/stats.c` | `showHotRanking` `exportReport` + `statsMenu` | 待实现（2 个） | 开发B |
-| `oj/` | OJ 题面、参考代码、测试数据 | 题面、参考代码、数据已就绪，可校对后上传 | 测试人员 |
+| `oj/` | 6 道 OJ 题的题面、参考代码、算法分析、测试数据 | 已验收：42 组测试全部通过（`python oj/verify.py` 可复验） | 测试人员 |
 
 统计：`common.h` 共声明 **31 个函数**：4 个子菜单 + 9 个工具/文件函数 + 开发A 的 12 个业务函数（含 ISBN 索引树的 `rebuildBookIndex`、`showBookIndex`）已完成，**还剩开发B 的 6 个业务函数待实现**。
 
