@@ -75,15 +75,17 @@ void readerMenu(void)
  * 参  数 ：r —— 指向要打印的读者
  * 返回值 ：无
  * 负责人 ：开发B
- * 实现提示（TODO）：
- *   用 printf 输出：读者证号、姓名、电话、当前借阅数量（borrowedNow 本）。
- *   例如：证号：1001 | 姓名：张三 | 电话：13800000000 | 当前借阅：2 本
  */
 void printReader(const Reader *r)
 {
-    /* TODO：开发B 在此编写打印一位读者的代码 */
-    (void)r;
-    printf("  [待实现] 打印读者信息 —— 负责人：开发B（reader.c）\n");
+    if (r == NULL)
+    {
+        printf("读者信息不存在\n");
+        return;
+    }
+
+    printf("证号：%d | 姓名：%s | 电话：%s | 当前借阅：%d 本\n", r->id, r->name, r->phone, r->borrowedNow);
+    return;
 }
 
 /*
@@ -92,16 +94,19 @@ void printReader(const Reader *r)
  * 参  数 ：id —— 读者证号
  * 返回值 ：找到返回该读者在 readers 数组中的下标（0 ~ readerCount-1）；找不到返回 -1
  * 负责人 ：开发B
- * 实现提示（TODO）：
- *   遍历 i = 0 到 readerCount - 1，如果 readers[i].id == id 就返回 i；
- *   循环结束后返回 -1。
- * 说  明 ：借阅模块也会调用本函数，返回值约定不能改。
  */
 int findReaderById(int id)
 {
-    /* TODO：开发B 在此编写按证号查找读者的代码 */
-    (void)id;
-    printf("  [待实现] 按证号查找读者 —— 负责人：开发B（reader.c）\n");
+    int i;
+
+    for (i = 0; i < readerCount; ++i)
+    {
+        if (readers[i].id == id)
+        {
+            return i;
+        }
+    }
+    
     return -1;
 }
 
@@ -111,22 +116,62 @@ int findReaderById(int id)
  * 参  数 ：无（姓名、电话在函数内从键盘输入）
  * 返回值 ：1 注册成功；0 注册失败（读者已满 / 姓名或电话为空或格式不合法）
  * 负责人 ：开发B
- * 实现提示（TODO）：
- *   1. 先判断 readerCount >= MAX_READERS，满了提示“读者人数已达上限”并返回 0；
- *   2. 用 inputLine 读入姓名 name 和电话 phone；
- *   3. 校验：姓名不能为空；电话要求长度为 11 位且每一位都是数字
- *      （用 strlen 和 for 循环逐个判断字符是否在 '0' ~ '9' 之间）；
- *   4. 生成证号：
- *        第一位读者：id = 1001；之后每一位：id = 上一位读者.id + 1
- *        （即：readerCount == 0 时取 1001，否则取 readers[readerCount-1].id + 1）
- *   5. 存入 readers[readerCount]：id、name、phone，borrowedNow = 0；
- *      readerCount++；打印“注册成功，读者证号为 XXXX”，返回 1。
  */
 int addReader(void)
 {
-    /* TODO：开发B 在此编写注册读者的代码 */
-    printf("  [待实现] 注册读者 —— 负责人：开发B（reader.c）\n");
-    return 0;
+    char name[30];
+    char phone[15];
+    int i;
+    int id;
+
+    if (readerCount >= MAX_READERS)
+    {
+        printf("读者人数已达上限\n");
+        return 0;
+    }
+    
+    inputLine("请输入姓名：", name, sizeof name);
+    inputLine("请输入手机号：", phone, sizeof phone);
+
+    if (name[0] == '\0')
+    {
+        printf("姓名不能为空\n");
+        return 0;
+    }
+
+    if (strlen(phone) != 11)
+    {
+        printf("手机号必须为11位\n");
+        return 0;
+    }
+
+    for (i = 0; i < 11; ++i)
+    {
+        if (phone[i] < '0' || phone[i] > '9')
+        {
+            printf("手机号每一位都必须为数字\n");
+            return 0;
+        }
+    }
+    
+    if (readerCount == 0)
+    {
+        id = 1001;
+    }
+    else
+    {
+        id = readers[readerCount - 1].id + 1;
+    }
+    
+    readers[readerCount].id = id;
+    strcpy(readers[readerCount].name, name);
+    strcpy(readers[readerCount].phone, phone);
+    readers[readerCount].borrowedNow = 0;
+
+    ++readerCount;
+
+    printf("注册成功，读者证号为 %d\n", id);
+    return 1;
 }
 
 /*
@@ -135,14 +180,25 @@ int addReader(void)
  * 参  数 ：无
  * 返回值 ：无
  * 负责人 ：开发B
- * 实现提示（TODO）：
- *   1. 如果 readerCount == 0，打印“当前没有注册读者。”后 return；
- *   2. 先打印表头（序号、读者证号、姓名、电话、当前借阅数量）；
- *   3. 循环调用 printReader(&readers[i]) 或逐行按表格输出；
- *   4. 最后打印读者总人数。
  */
 void listAllReaders(void)
 {
-    /* TODO：开发B 在此编写显示全部读者的代码 */
-    printf("  [待实现] 显示全部读者 —— 负责人：开发B（reader.c）\n");
+    int i;
+
+    if (readerCount == 0)
+    {
+        printf("当前没有注册读者\n");
+        return;
+    }
+
+    printf("%-6s %-12s %-30s %-15s %s\n", "序号", "读者证号", "姓名", "电话", "当前借阅数量");
+    printf("--------------------------------------------------------------\n");
+    for (i = 0; i < readerCount; ++i)
+    {
+        printf("%-6d %-12d %-30s %-15s %d 本\n", i + 1, readers[i].id, readers[i].name, readers[i].phone, readers[i].borrowedNow);
+    }
+    printf("--------------------------------------------------------------\n");
+    printf("共 %d 位读者\n", readerCount);
+
+    return;
 }
