@@ -1,6 +1,6 @@
 # 智慧图书管理系统（大一 C 语言课程设计 · 两人开发简化版）
 
-> 当前阶段：**开发A 的 10 个业务函数（`book.c`、`borrow.c`）已实现并通过测试**；开发B 的 6 个业务函数（`reader.c`、`stats.c`）仍是带实现提示的 TODO。
+> 当前阶段：**图书、借阅、读者三个模块的业务函数已全部实现并通过测试**（开发A 的 `book.c` / `borrow.c`，含 ISBN 二叉搜索树索引；开发B 的 `reader.c`）；**只剩 `stats.c` 的 2 个业务函数**（`showHotRanking`、`exportReport`）是带实现提示的 TODO。
 
 ## 1. 快速开始
 
@@ -15,7 +15,8 @@ gcc -Wall -Wextra -std=c99 main.c util.c file.c book.c reader.c borrow.c stats.c
 - Dev-C++：文件 → 新建 → 项目 → Console Application，把 `src` 下 7 个 `.c` 文件和 `common.h` 加入项目，编译运行。
 - 管理员账号：`admin`，密码：`123456`（在 `main.c` 顶部的宏里修改）。
 - 首次运行当前目录没有数据文件，按空数据处理；主菜单选 `0` 退出时会生成 `books.dat`、`readers.dat`、`records.dat`（空数据）。
-- 当前运行任意业务功能会打印 `[待实现] ...` 并显示负责人，这是框架阶段的正常现象。
+- 目前只有“统计与排行”里的两个功能会打印 `[待实现] ...`，其余模块均可正常使用。
+- OJ 题库可用 `python oj/verify.py` 一键复验（需要 Python 3 和 gcc；6 题共 42 组测试）。
 
 ## 2. 功能范围（两人简化版）
 
@@ -66,27 +67,27 @@ LMS/
 | `src/main.c` | 登录、主菜单、启动加载/退出保存 | 已完成 | 开发A（组长） |
 | `src/util.c` | `initConsole` `inputLine` `inputInt` `pauseScreen` `getToday` `daysBetween` `addDays` | 已完成 | 开发A（组长） |
 | `src/file.c` | `loadAll` `saveAll` 及 6 个内部读写函数 | 已完成 | 开发A（组长） |
-| `src/book.c` | `printBook` `findBookByIsbn` `addBook` `deleteBook` `listAllBooks` `rebuildBookIndex` `showBookIndex` + `bookMenu`（含 ISBN 二叉搜索树索引） | **已实现**（7 个） | 开发A（组长） |
-| `src/reader.c` | `printReader` `findReaderById` `addReader` `listAllReaders` + `readerMenu` | 待实现（4 个） | 开发B |
+| `src/book.c` | `printBook` `findBookByIsbn` `addBook` `deleteBook` `listAllBooks` + `bookMenu`（内部用 ISBN 二叉搜索树索引加速查询，不对外展示） | **已实现**（5 个） | 开发A（组长） |
+| `src/reader.c` | `printReader` `findReaderById` `addReader` `listAllReaders` + `readerMenu` | **已实现**（4 个） | 开发B |
 | `src/borrow.c` | `printRecord` `calcFine` `borrowBook` `returnBook` `listAllRecords` + `borrowMenu` | **已实现**（5 个） | 开发A（组长） |
 | `src/stats.c` | `showHotRanking` `exportReport` + `statsMenu` | 待实现（2 个） | 开发B |
 | `oj/` | 6 道 OJ 题的题面、参考代码、算法分析、测试数据 | 已验收：42 组测试全部通过（`python oj/verify.py` 可复验） | 测试人员 |
 
-统计：`common.h` 共声明 **31 个函数**：4 个子菜单 + 9 个工具/文件函数 + 开发A 的 12 个业务函数（含 ISBN 索引树的 `rebuildBookIndex`、`showBookIndex`）已完成，**还剩开发B 的 6 个业务函数待实现**。
+统计：`common.h` 共声明 **29 个函数**（4 个子菜单 + 9 个工具/文件函数 + 16 个业务函数），目前已完成 27 个，**还剩 `stats.c` 的 2 个业务函数待实现**。
 
 ## 5. 待实现清单与建议顺序
 
-**开发A（book.c + borrow.c，10 个）—— 已全部实现并通过测试（2026-12-28）**
-- `book.c`：`printBook`(易) → `findBookByIsbn`(易) → `addBook`(易) → `listAllBooks`(易) → `deleteBook`(易)
-- `borrow.c`：`printRecord`(易) → `calcFine`(易) → `borrowBook`(中) → `returnBook`(中) → `listAllRecords`(易)
+**已完成（2026-12-28）**
+- 开发A：`book.c`（`printBook` `findBookByIsbn` `addBook` `deleteBook` `listAllBooks`）、`borrow.c`（`printRecord` `calcFine` `borrowBook` `returnBook` `listAllRecords`）
+- 开发B：`reader.c`（`printReader` `findReaderById` `addReader` `listAllReaders`）
 
-**开发B（reader.c + stats.c，6 个）**
-- `reader.c`：`printReader`(易) → `findReaderById`(易) → `addReader`(易) → `listAllReaders`(易)
-- `stats.c`：`showHotRanking`(中) → `exportReport`(中)
+**待实现（开发B，`stats.c`，2 个）**
+- `showHotRanking`(中)：热门图书排行榜 Top-K
+- `exportReport`(中)：导出统计报表 `report.txt`
 
 每个待实现函数上方都写好了：功能、参数、返回值、负责人、**实现步骤提示（TODO）**。照着提示写，写完把 `[待实现]` 那行和 `(void)参数;` 删掉。
 
-> 提醒：借阅模块调用 `findBookByIsbn`、`findReaderById`；报表模块调用 `findBookByIsbn`、`calcFine`。写借书/还书前先确认这两个查找函数已完成，或者先用桩函数返回 -1 自测自己的分支，等对方完成后联调。
+> 提醒：报表模块 `exportReport` 会调用 `findBookByIsbn`、`calcFine`，这两个函数都已实现，可以直接联调；`showHotRanking` 只依赖 `books` 数组和排序。
 
 ## 6. 编码约定（重要）
 
@@ -103,7 +104,7 @@ LMS/
 
 ## 7. 常见问题
 
-- **运行后选择功能只显示 `[待实现]`？** 正常，说明该函数还没写，看提示找对应负责人（开发A / 开发B）。
+- **运行后选择功能只显示 `[待实现]`？** 目前只有“统计与排行”里的 `showHotRanking`、`exportReport` 还没实现，其余功能都能正常使用。
 - **改了 `common.h` 里的宏（如 `BORROW_DAYS`）要重新编译吗？** 要，改完所有 `.c` 都要重新编译。
 - **想清空所有数据重新测试？** 关闭程序后删除 `books.dat`、`readers.dat`、`records.dat` 三个文件即可。
 - **日期怎么表示？** 统一是 8 位整数 `yyyymmdd`，例如 2026 年 12 月 28 日写成 `20261228`，`0` 表示未归还。
