@@ -51,7 +51,9 @@ LMS/
     ├── ISBN校验_题面.md   P3：采购员周老师的 ISBN 校验
     ├── 到期提醒_题面.md   P4：赵老师闭馆前的到期提醒
     ├── 借阅高峰_题面.md   P5：自助借还机前的“高峰小时”
+    ├── ISBN索引树_题面.md P6：林老师的 ISBN 索引树（附参考代码）
     ├── solution.c         P1 参考代码
+    ├── bst_solution.c     P6 参考代码
     ├── gen_data.c         P1 正式测试文件生成程序
     └── testdata/          P1 样例与各组测试数据（.in / .out）
 ```
@@ -66,13 +68,13 @@ LMS/
 | `src/main.c` | 登录、主菜单、启动加载/退出保存 | 已完成 | 开发A（组长） |
 | `src/util.c` | `initConsole` `inputLine` `inputInt` `pauseScreen` `getToday` `daysBetween` `addDays` | 已完成 | 开发A（组长） |
 | `src/file.c` | `loadAll` `saveAll` 及 6 个内部读写函数 | 已完成 | 开发A（组长） |
-| `src/book.c` | `printBook` `findBookByIsbn` `addBook` `deleteBook` `listAllBooks` + `bookMenu` | **已实现**（5 个） | 开发A（组长） |
+| `src/book.c` | `printBook` `findBookByIsbn` `addBook` `deleteBook` `listAllBooks` `rebuildBookIndex` `showBookIndex` + `bookMenu`（含 ISBN 二叉搜索树索引） | **已实现**（7 个） | 开发A（组长） |
 | `src/reader.c` | `printReader` `findReaderById` `addReader` `listAllReaders` + `readerMenu` | 待实现（4 个） | 开发B |
 | `src/borrow.c` | `printRecord` `calcFine` `borrowBook` `returnBook` `listAllRecords` + `borrowMenu` | **已实现**（5 个） | 开发A（组长） |
 | `src/stats.c` | `showHotRanking` `exportReport` + `statsMenu` | 待实现（2 个） | 开发B |
 | `oj/` | OJ 题面、参考代码、测试数据 | 题面、参考代码、数据已就绪，可校对后上传 | 测试人员 |
 
-统计：`common.h` 共声明 **29 个函数**：4 个子菜单 + 9 个工具/文件函数 + 开发A 的 10 个业务函数已完成，**还剩开发B 的 6 个业务函数待实现**。
+统计：`common.h` 共声明 **31 个函数**：4 个子菜单 + 9 个工具/文件函数 + 开发A 的 12 个业务函数（含 ISBN 索引树的 `rebuildBookIndex`、`showBookIndex`）已完成，**还剩开发B 的 6 个业务函数待实现**。
 
 ## 5. 待实现清单与建议顺序
 
