@@ -79,8 +79,67 @@ void statsMenu(void)
  */
 void showHotRanking(void)
 {
-    /* TODO：开发B 在此编写排行榜排序与输出的代码 */
-    printf("  [待实现] 热门图书排行榜 —— 负责人：开发B（stats.c）\n");
+    Book temp[MAX_BOOKS];
+    Book swap;
+    int k;
+    int i, j;
+    int best;
+
+    if (bookCount == 0)
+    {
+        printf("书库为空，暂无排行\n");
+        return;
+    }
+
+    k = inputInt("请输入要显示的榜单长度：");
+    if (k < 1)
+    {
+        printf("榜单长度必须大于 0\n");
+        return;
+    }
+    if (k > bookCount)
+    {
+        printf("榜单长度超过图书种数 %d，将只显示 %d 名\n", bookCount, bookCount);
+        k = bookCount;
+    }
+    
+    for (i = 0; i < bookCount; ++i)
+    {
+        temp[i] = books[i];
+    }
+    
+    for (i = 0; i < bookCount - 1; ++i)
+    {
+        best = i;
+
+        for (j = i + 1; j < bookCount; ++j)
+        {
+            if (temp[j].borrowCount > temp[best].borrowCount ||
+                (temp[j].borrowCount == temp[best].borrowCount &&
+                    strcmp(temp[j].isbn, temp[best].isbn) < 0))
+            {
+                best = j;
+            }
+        }
+
+        if (best != i)
+        {
+            swap = temp[i];
+            temp[i] = temp[best];
+            temp[best] = swap;
+        }
+    }
+
+    printf("\n---------------- 热门图书排行榜前 %d 名 ----------------\n", k);
+    printf("名次 | 书名 | ISBN | 借阅次数 | 可借\n");
+
+    for (i = 0; i < k; ++i)
+    {
+        printf("%d. 《%s》 ISBN：%s  借阅次数：%d 次  可借：%d/%d 本\n",
+            i + 1, temp[i].title, temp[i].isbn, temp[i].borrowCount, temp[i].available, temp[i].total);
+    }
+
+    return;
 }
 
 /*
@@ -112,9 +171,177 @@ void showHotRanking(void)
  *   4. 排序和统计代码比较长，可以在本文件里写 static 辅助函数拆开
  *      （例如 static void sortTemp(...)），注意不要修改 common.h。
  */
+static void sortBooksForReport(Book arr[], int n)
+{
+    Book tmp;
+    int i;
+    int j;
+    int best;
+
+    for (i = 0; i < n - 1; i++)
+    {
+        best = i;
+
+        for (j = i + 1; j < n; j++)
+        {
+            if (arr[j].borrowCount > arr[best].borrowCount ||
+                (arr[j].borrowCount == arr[best].borrowCount &&
+                 strcmp(arr[j].isbn, arr[best].isbn) < 0))
+            {
+                best = j;
+            }
+        }
+
+        if (best != i)
+        {
+            tmp = arr[i];
+            arr[i] = arr[best];
+            arr[best] = tmp;
+        }
+    }
+}
+
 int exportReport(void)
 {
-    /* TODO：开发B 在此编写导出报表的代码 */
-    printf("  [待实现] 导出统计报表 —— 负责人：开发B（stats.c）\n");
-    return 0;
+    FILE *fp;
+    Book temp[MAX_BOOKS];
+    int today;
+    int totalCopies = 0;
+    int availableCopies = 0;
+    int notReturned = 0;
+    int topCount;
+    int bookIndex;
+    int overdueDays;
+    int hasOverdue = 0;
+    int writeFailed;
+    int i;
+    const char *title;
+    double fineTotal = 0.0;
+
+    fp = fopen(REPORT_FILE, "w");
+    if (fp == NULL)
+    {
+        printf("无法创建统计报表文件 %s\n", REPORT_FILE);
+        return 0;
+    }
+
+    today = getToday();
+
+    /* 统计馆藏和借阅汇总 */
+    for (i = 0; i < bookCount; i++)
+    {
+        totalCopies += books[i].total;
+        availableCopies += books[i].available;
+    }
+
+    for (i = 0; i < recordCount; i++)
+    {
+        fineTotal += records[i].fine;
+
+        if (records[i].returnDate == 0)
+        {
+            notReturned++;
+        }
+    }
+
+    /* 标题 */
+    fprintf(fp, "智慧图书管理系统 - 统计报表\n");
+    fprintf(fp, "生成日期：%d\n\n", today);
+
+    /* 一、馆藏与借阅统计 */
+    fprintf(fp, "一、馆藏与借阅统计\n");
+    fprintf(fp, "图书种数：%d\n", bookCount);
+    fprintf(fp, "馆藏总册数：%d\n", totalCopies);
+    fprintf(fp, "可借册数：%d\n", availableCopies);
+    fprintf(fp, "借出未还册数：%d\n", totalCopies - availableCopies);
+    fprintf(fp, "读者人数：%d\n", readerCount);
+    fprintf(fp, "借阅记录总数：%d\n", recordCount);
+    fprintf(fp, "未归还数：%d\n", notReturned);
+    fprintf(fp, "已归还数：%d\n", recordCount - notReturned);
+    fprintf(fp, "已收罚金合计：%.2f 元\n\n", fineTotal);
+
+    /* 二、热门图书前 10 名 */
+    for (i = 0; i < bookCount; i++)
+    {
+        temp[i] = books[i];
+    }
+    sortBooksForReport(temp, bookCount);
+
+    topCount = bookCount < 10 ? bookCount : 10;
+
+    fprintf(fp, "二、热门图书前 10 名\n");
+    if (topCount == 0)
+    {
+        fprintf(fp, "无\n");
+    }
+    else
+    {
+        for (i = 0; i < topCount; i++)
+        {
+            fprintf(fp, "%d. 《%s》 ISBN：%s 借阅 %d 次\n",
+                    i + 1,
+                    temp[i].title,
+                    temp[i].isbn,
+                    temp[i].borrowCount);
+        }
+    }
+    fprintf(fp, "\n");
+
+    /* 三、逾期未还清单 */
+    fprintf(fp, "三、逾期未还清单\n");
+
+    for (i = 0; i < recordCount; i++)
+    {
+        if (records[i].returnDate == 0)
+        {
+            overdueDays = daysBetween(records[i].dueDate, today);
+
+            if (overdueDays > 0)
+            {
+                hasOverdue = 1;
+
+                bookIndex = findBookByIsbn(records[i].isbn);
+                if (bookIndex >= 0)
+                {
+                    title = books[bookIndex].title;
+                }
+                else
+                {
+                    title = "图书已删除";
+                }
+
+                fprintf(fp,
+                        "记录编号：%d | 读者证号：%d | ISBN：%s | 书名：%s | "
+                        "应还日期：%d | 逾期天数：%d 天 | 预计罚金：%.2f 元\n",
+                        records[i].recordId,
+                        records[i].readerId,
+                        records[i].isbn,
+                        title,
+                        records[i].dueDate,
+                        overdueDays,
+                        calcFine(records[i].dueDate, today));
+            }
+        }
+    }
+
+    if (!hasOverdue)
+    {
+        fprintf(fp, "无\n");
+    }
+
+    /* 先检查写入错误，再关闭文件 */
+    writeFailed = ferror(fp);
+    if (fclose(fp) != 0)
+    {
+        writeFailed = 1;
+    }
+
+    if (writeFailed)
+    {
+        printf("统计报表写入失败。\n");
+        return 0;
+    }
+
+    printf("统计报表已生成：%s\n", REPORT_FILE);
+    return 1;
 }
