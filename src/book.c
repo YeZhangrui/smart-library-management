@@ -148,13 +148,17 @@ void bookMenu(void)
 
     do
     {
+        setTextColor(COLOR_CYAN);
         printf("\n-------------- 图书管理 --------------\n");
+        resetTextColor();
         printf("  1. 添加图书\n");
         printf("  2. 删除图书\n");
         printf("  3. 按 ISBN 查询图书\n");
         printf("  4. 显示全部图书\n");
         printf("  0. 返回主菜单\n");
+        setTextColor(COLOR_CYAN);
         printf("--------------------------------------\n");
+        resetTextColor();
 
         choice = inputInt("请选择功能编号：");
 
@@ -180,7 +184,9 @@ void bookMenu(void)
                 }
                 else
                 {
+                    setTextColor(COLOR_RED);
                     printf("未找到 ISBN 为 %s 的图书。\n", isbn);
+                    resetTextColor();
                 }
                 break;
             }
@@ -190,7 +196,9 @@ void bookMenu(void)
             case 0:
                 break;              /* 返回主菜单 */
             default:
+                setTextColor(COLOR_RED);
                 printf("输入有误，请重新选择！\n");
+                resetTextColor();
                 break;
         }
 
@@ -270,26 +278,34 @@ int addBook(void)
 
     if (bookCount >= MAX_BOOKS)
     {
+        setTextColor(COLOR_RED);
         printf("书库已满（最多 %d 种），添加失败。\n", MAX_BOOKS);
+        resetTextColor();
         return 0;
     }
 
     inputLine("请输入 ISBN：", isbn, sizeof(isbn));
     if (strlen(isbn) == 0)
     {
+        setTextColor(COLOR_RED);
         printf("ISBN 不能为空，添加失败。\n");
+        resetTextColor();
         return 0;
     }
     if (findBookByIsbn(isbn) != -1)
     {
+        setTextColor(COLOR_RED);
         printf("ISBN %s 已存在，不能重复添加。\n", isbn);
+        resetTextColor();
         return 0;
     }
 
     inputLine("请输入书名：", title, sizeof(title));
     if (strlen(title) == 0)
     {
+        setTextColor(COLOR_RED);
         printf("书名不能为空，添加失败。\n");
+        resetTextColor();
         return 0;
     }
     inputLine("请输入作者：", author, sizeof(author));
@@ -298,7 +314,9 @@ int addBook(void)
     total = inputInt("请输入馆藏册数：");
     if (total <= 0)
     {
+        setTextColor(COLOR_RED);
         printf("馆藏册数必须大于 0，添加失败。\n");
+        resetTextColor();
         return 0;
     }
 
@@ -316,7 +334,9 @@ int addBook(void)
     /* 同步维护索引树：新书下标就是 bookCount-1 */
     indexRoot = insertIndexNode(indexRoot, b->isbn, bookCount - 1);
 
+    setTextColor(COLOR_GREEN);
     printf("添加成功：《%s》（ISBN %s），馆藏 %d 本。\n", b->title, b->isbn, b->total);
+    resetTextColor();
     return 1;
 }
 
@@ -339,24 +359,32 @@ int deleteBook(void)
     inputLine("请输入要删除的图书 ISBN：", isbn, sizeof(isbn));
     if (strlen(isbn) == 0)
     {
+        setTextColor(COLOR_RED);
         printf("ISBN 不能为空，删除失败。\n");
+        resetTextColor();
         return 0;
     }
 
     idx = findBookByIsbn(isbn);
     if (idx == -1)
     {
+        setTextColor(COLOR_RED);
         printf("未找到 ISBN 为 %s 的图书，删除失败。\n", isbn);
+        resetTextColor();
         return 0;
     }
     if (books[idx].available < books[idx].total)
     {
+        setTextColor(COLOR_RED);
         printf("《%s》还有 %d 本被借出未还，不能删除。\n",
                books[idx].title, books[idx].total - books[idx].available);
+        resetTextColor();
         return 0;
     }
 
+    setTextColor(COLOR_GREEN);
     printf("已删除图书《%s》（ISBN %s）。\n", books[idx].title, isbn);
+    resetTextColor();
 
     /* 后面的图书依次前移，填补被删除的位置 */
     for (i = idx; i < bookCount - 1; i++)
@@ -389,11 +417,15 @@ void listAllBooks(void)
         return;
     }
 
+    setTextColor(COLOR_CYAN);
     printf("================ 全部图书（共 %d 种） ================\n", bookCount);
+    resetTextColor();
     for (i = 0; i < bookCount; i++)
     {
         printf("[%d] ", i + 1);
         printBook(&books[i]);
     }
+    setTextColor(COLOR_CYAN);
     printf("======================================================\n");
+    resetTextColor();
 }

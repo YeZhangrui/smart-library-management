@@ -7,24 +7,95 @@
 #include "common.h"
 
 #ifdef _WIN32
-#include <windows.h>   /* SetConsoleCP / SetConsoleOutputCP，仅 Windows 需要 */
+#include <windows.h>   /* SetConsoleCP / SetConsoleOutputCP / SetConsoleTextAttribute */
+#include <conio.h>     /* _getch，用于密码 * 号掩码输入 */
+#include <io.h>        /* _isatty / _fileno，用于判断标准输入是否为交互终端 */
+
+/* 保存程序启动时控制台原本的配色属性，供 resetTextColor 恢复 */
+static WORD defaultConsoleAttr = FOREGROUND_RED | FOREGROUND_GREEN | FOREGROUND_BLUE;
 #endif
 
 /*
  * 函数名：initConsole
- * 功  能：Windows 下把控制台代码页设置为 UTF-8（65001），防止中文显示乱码；
- *         其他操作系统什么也不做。
+ * 功  能：Windows 下把控制台代码页设置为 UTF-8（65001），防止中文显示乱码，
+ *         并记录控制台初始配色属性；其他操作系统什么也不做。
  * 参  数：无
  * 返回值：无
  */
 void initConsole(void)
 {
 #ifdef _WIN32
+    HANDLE hOut;
+    CONSOLE_SCREEN_BUFFER_INFO csbi;
+
     /* 把控制台的输入、输出代码页都设为 UTF-8（65001），
        这样中文输入和中文显示才能保持一致 */
     SetConsoleCP(65001);
     SetConsoleOutputCP(65001);
+
+    /* 记录控制台默认的前景/背景色，便于后面设置颜色后恢复原样 */
+    hOut = GetStdHandle(STD_OUTPUT_HANDLE);
+    if (hOut != INVALID_HANDLE_VALUE && GetConsoleScreenBufferInfo(hOut, &csbi))
+    {
+        defaultConsoleAttr = csbi.wAttributes;
+    }
 #endif
+}
+
+/*
+ * 函数名：setTextColor
+ * 功  能：设置 Windows 控制台文字颜色（保留原背景色，只改前景色）。
+ * 参  数：color —— 颜色编号（COLOR_DEFAULT / COLOR_GREEN / COLOR_YELLOW / COLOR_RED / COLOR_CYAN）
+ * 返回值：无
+ * 说  明：使用 Windows API（SetConsoleTextAttribute），不依赖第三方库；
+ *         若输出被重定向到文件，该调用不会向文件写入乱码控制符。
+ */
+void setTextColor(int color)
+{
+#ifdef _WIN32
+    HANDLE hOut = GetStdHandle(STD_OUTPUT_HANDLE);
+    WORD bg = (WORD)(defaultConsoleAttr & 0xF0);
+    WORD attr = defaultConsoleAttr;
+
+    if (hOut == INVALID_HANDLE_VALUE)
+    {
+        return;
+    }
+
+    switch (color)
+    {
+        case COLOR_GREEN:
+            attr = (WORD)(bg | FOREGROUND_GREEN | FOREGROUND_INTENSITY);
+            break;
+        case COLOR_YELLOW:
+            attr = (WORD)(bg | FOREGROUND_RED | FOREGROUND_GREEN | FOREGROUND_INTENSITY);
+            break;
+        case COLOR_RED:
+            attr = (WORD)(bg | FOREGROUND_RED | FOREGROUND_INTENSITY);
+            break;
+        case COLOR_CYAN:
+            attr = (WORD)(bg | FOREGROUND_GREEN | FOREGROUND_BLUE | FOREGROUND_INTENSITY);
+            break;
+        case COLOR_DEFAULT:
+        default:
+            attr = defaultConsoleAttr;
+            break;
+    }
+    SetConsoleTextAttribute(hOut, attr);
+#else
+    (void)color;
+#endif
+}
+
+/*
+ * 函数名：resetTextColor
+ * 功  能：将控制台文字颜色恢复为启动时的默认配色。
+ * 参  数：无
+ * 返回值：无
+ */
+void resetTextColor(void)
+{
+    setTextColor(COLOR_DEFAULT);
 }
 
 /*
@@ -62,6 +133,85 @@ void inputLine(const char *prompt, char *buf, int size)
     }
     /* strcspn 返回第一个 '\r' 或 '\n' 的位置，把它改成字符串结束符 */
     buf[strcspn(buf, "\r\n")] = '\0';
+}
+
+/*
+ * 函数名：inputPassword
+ * 功  能：输出提示语并读入密码；在 Windows 交互控制台下逐字符读取并显示 '*'，
+ *         支持退格键删除，避免明文密码直接暴露在屏幕上。
+ * 参  数：prompt —— 提示语
+ *         buf    —— 保存密码结果的字符数组
+ *         size   —— 数组 buf 的总长度
+ * 返回值：无
+ * 说  明：如果程序是在做重定向测试（如 lms.exe < test.txt，stdin 不是交互终端），
+ *         自动退回 inputLine 读取，保证自动化测试脚本仍能正常跑通。
+ */
+void inputPassword(const char *prompt, char *buf, int size)
+{
+#ifdef _WIN32
+    int len = 0;
+    int ch;
+
+    if (size <= 0)
+    {
+        return;
+    }
+    if (!_isatty(_fileno(stdin)))
+    {
+        /* 非交互终端（例如输入重定向测试）：直接按普通行读取 */
+        inputLine(prompt, buf, size);
+        return;
+    }
+
+    if (prompt != NULL)
+    {
+        printf("%s", prompt);
+        fflush(stdout);
+    }
+
+    for (;;)
+    {
+        ch = _getch();
+        if (ch == 0 || ch == 0xE0)
+        {
+            /* 方向键、功能键会产生两个字节的扫描码，再读掉第二个字节即可忽略 */
+            (void)_getch();
+            continue;
+        }
+        if (ch == '\r' || ch == '\n')
+        {
+            putchar('\n');
+            break;
+        }
+        if (ch == '\b' || ch == 127)
+        {
+            /* 退格键：如果已输入字符，就把光标回退一格并用空格擦掉 '*' */
+            if (len > 0)
+            {
+                len--;
+                printf("\b \b");
+                fflush(stdout);
+            }
+            continue;
+        }
+        if (ch == 3)
+        {
+            /* Ctrl+C：取消当前输入并返回空串 */
+            putchar('\n');
+            len = 0;
+            break;
+        }
+        if (ch >= 32 && ch <= 126 && len < size - 1)
+        {
+            buf[len++] = (char)ch;
+            putchar('*');
+            fflush(stdout);
+        }
+    }
+    buf[len] = '\0';
+#else
+    inputLine(prompt, buf, size);
+#endif
 }
 
 /*
