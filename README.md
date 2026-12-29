@@ -1,6 +1,6 @@
 # 智慧图书管理系统（大一 C 语言课程设计 · 两人开发简化版）
 
-> 当前阶段：**图书、借阅、读者三个模块的业务函数已全部实现并通过测试**（开发A 的 `book.c` / `borrow.c`，含 ISBN 二叉搜索树索引；开发B 的 `reader.c`）；**只剩 `stats.c` 的 2 个业务函数**（`showHotRanking`、`exportReport`）是带实现提示的 TODO。
+> 当前阶段：**全部四个业务模块（`book.c`、`borrow.c`、`reader.c`、`stats.c`）与控制台交互升级均已实现并通过编译测试**（`common.h` 共 34 个函数声明已全部完成）。
 
 ## 1. 快速开始
 
@@ -15,7 +15,7 @@ gcc -Wall -Wextra -std=c99 main.c util.c file.c book.c reader.c borrow.c stats.c
 - Dev-C++：文件 → 新建 → 项目 → Console Application，把 `src` 下 7 个 `.c` 文件和 `common.h` 加入项目，编译运行。
 - 管理员账号：`admin`，密码：`123456`（在 `main.c` 顶部的宏里修改）。
 - 首次运行当前目录没有数据文件，按空数据处理；主菜单选 `0` 退出时会生成 `books.dat`、`readers.dat`、`records.dat`（空数据）。
-- 目前只有“统计与排行”里的两个功能会打印 `[待实现] ...`，其余模块均可正常使用。
+- 全部业务模块均可正常使用。
 - OJ 题库可用 `python oj/verify.py` 一键复验（需要 Python 3 和 gcc；6 题共 42 组测试）。
 
 ## 2. 功能范围（两人简化版）
@@ -24,11 +24,11 @@ gcc -Wall -Wextra -std=c99 main.c util.c file.c book.c reader.c borrow.c stats.c
 |---|---|
 | 图书管理 | 添加图书、删除图书、按 ISBN 查询、显示全部图书 |
 | 读者管理 | 注册读者（证号从 1001 自动递增）、按证号查询、显示全部读者 |
-| 借阅管理 | 借书、还书（自动算逾期罚金）、显示全部借阅记录 |
+| 借阅管理 | 借书、还书（自动算逾期罚金）、显示全部借阅记录、开机主动到期预警、临期与逾期催还清单（联动 OJ P4） |
 | 统计与排行 | 热门图书排行榜（Top-K）、导出统计报表 `report.txt`（馆藏借阅汇总 + 热门前 10 + 逾期未还清单） |
-| 支撑功能 | 管理员登录、数据自动加载/保存、输入校验工具、日期计算工具 |
+| 支撑功能 | 管理员登录（`*` 号密码掩码）、控制台红/黄/绿/青状态配色、数据自动加载/保存、输入校验工具、日期计算工具 |
 
-为符合两人开发的投入，以下完整版功能已**删去**（如提前完成可作为扩展加回，见《项目大纲.md》末尾）：修改图书、关键字搜索、按分类浏览；读者注销、修改、按姓名查找；续借、按读者查询借阅记录、单独逾期清单菜单；智能图书推荐、按分类统计。
+为符合两人开发的投入，以下完整版功能已**删去**（如提前完成可作为扩展加回，见《项目大纲.md》末尾）：修改图书、关键字搜索、按分类浏览；读者注销、修改、按姓名查找；续借、按读者查询借阅记录；智能图书推荐、按分类统计。
 
 ## 3. 目录结构
 
@@ -65,29 +65,21 @@ LMS/
 |---|---|---|---|
 | `src/common.h` | 常量、结构体、全局声明、函数声明 | 已完成 | 开发A（组长） |
 | `src/main.c` | 登录、主菜单、启动加载/退出保存 | 已完成 | 开发A（组长） |
-| `src/util.c` | `initConsole` `inputLine` `inputInt` `pauseScreen` `getToday` `daysBetween` `addDays` | 已完成 | 开发A（组长） |
-| `src/file.c` | `loadAll` `saveAll` 及 6 个内部读写函数 | 已完成 | 开发A（组长） |
+| `src/util.c` | `initConsole` `setTextColor` `resetTextColor` `inputLine` `inputPassword` `inputInt` `pauseScreen` `getToday` `daysBetween` `addDays` | 已完成（10 个） | 开发A（组长） |
+| `src/file.c` | `loadAll` `saveAll` 及 6 个内部读写函数 | 已完成（2 个） | 开发A（组长） |
 | `src/book.c` | `printBook` `findBookByIsbn` `addBook` `deleteBook` `listAllBooks` + `bookMenu`（内部用 ISBN 二叉搜索树索引加速查询，不对外展示） | **已实现**（5 个） | 开发A（组长） |
 | `src/reader.c` | `printReader` `findReaderById` `addReader` `listAllReaders` + `readerMenu` | **已实现**（4 个） | 开发B |
-| `src/borrow.c` | `printRecord` `calcFine` `borrowBook` `returnBook` `listAllRecords` + `borrowMenu` | **已实现**（5 个） | 开发A（组长） |
-| `src/stats.c` | `showHotRanking` `exportReport` + `statsMenu` | 待实现（2 个） | 开发B |
+| `src/borrow.c` | `printRecord` `calcFine` `borrowBook` `returnBook` `listAllRecords` `showDueSummary` `listDueAlerts` + `borrowMenu` | **已实现**（7 个） | 开发A（组长） |
+| `src/stats.c` | `showHotRanking` `exportReport` + `statsMenu` | **已实现**（2 个） | 开发B |
 | `oj/` | 6 道 OJ 题的题面、参考代码、算法分析、测试数据 | 已验收：42 组测试全部通过（`python oj/verify.py` 可复验） | 测试人员 |
 
-统计：`common.h` 共声明 **29 个函数**（4 个子菜单 + 9 个工具/文件函数 + 16 个业务函数），目前已完成 27 个，**还剩 `stats.c` 的 2 个业务函数待实现**。
+统计：`common.h` 共声明 **34 个函数**（4 个子菜单 + 12 个工具/文件函数 + 18 个业务函数），**已全部实现**。
 
-## 5. 待实现清单与建议顺序
+## 5. 实现进度清单
 
-**已完成（2026-12-28）**
-- 开发A：`book.c`（`printBook` `findBookByIsbn` `addBook` `deleteBook` `listAllBooks`）、`borrow.c`（`printRecord` `calcFine` `borrowBook` `returnBook` `listAllRecords`）
-- 开发B：`reader.c`（`printReader` `findReaderById` `addReader` `listAllReaders`）
-
-**待实现（开发B，`stats.c`，2 个）**
-- `showHotRanking`(中)：热门图书排行榜 Top-K
-- `exportReport`(中)：导出统计报表 `report.txt`
-
-每个待实现函数上方都写好了：功能、参数、返回值、负责人、**实现步骤提示（TODO）**。照着提示写，写完把 `[待实现]` 那行和 `(void)参数;` 删掉。
-
-> 提醒：报表模块 `exportReport` 会调用 `findBookByIsbn`、`calcFine`，这两个函数都已实现，可以直接联调；`showHotRanking` 只依赖 `books` 数组和排序。
+**全部已完成（2026-12-28）**
+- 开发A：`book.c`（`printBook` `findBookByIsbn` `addBook` `deleteBook` `listAllBooks`）、`borrow.c`（`printRecord` `calcFine` `borrowBook` `returnBook` `listAllRecords` `showDueSummary` `listDueAlerts`）、`util.c`（含 `setTextColor` `resetTextColor` `inputPassword`）
+- 开发B：`reader.c`（`printReader` `findReaderById` `addReader` `listAllReaders`）、`stats.c`（`showHotRanking` `exportReport`）
 
 ## 6. 编码约定（重要）
 

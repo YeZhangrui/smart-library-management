@@ -26,7 +26,15 @@
 #define MAX_RECORDS      5000   /* 最多保存的借阅记录条数 */
 #define MAX_BORROW       5      /* 每位读者最多同时借阅的图书数量 */
 #define BORROW_DAYS      30     /* 借书的借期（天） */
+#define REMIND_DAYS      3      /* 临期提醒天数：应还日期在未来 3 天内即纳入预警 */
 #define FINE_PER_DAY     0.20   /* 逾期罚金：每逾期 1 天应收 0.20 元 */
+
+/* 控制台文字颜色编号（供 setTextColor 使用） */
+#define COLOR_DEFAULT    0      /* 默认颜色 */
+#define COLOR_GREEN      1      /* 绿色：操作成功、状态正常 */
+#define COLOR_YELLOW     2      /* 黄色：临期提醒、警告 */
+#define COLOR_RED        3      /* 红色：逾期、错误、失败 */
+#define COLOR_CYAN       4      /* 青色：标题栏、菜单边框 */
 
 /* 数据文件名（保存在程序运行时的当前目录） */
 #define BOOK_FILE        "books.dat"    /* 图书数据（二进制文件） */
@@ -118,8 +126,17 @@ extern int          recordCount;           /* 当前借阅记录条数 */
 /* 把 Windows 控制台设为 UTF-8 编码，防止中文乱码；程序启动时调用一次 */
 void initConsole(void);
 
+/* 设置控制台文字颜色（参数取 COLOR_DEFAULT / COLOR_GREEN / COLOR_YELLOW / COLOR_RED / COLOR_CYAN） */
+void setTextColor(int color);
+
+/* 恢复控制台默认文字颜色 */
+void resetTextColor(void);
+
 /* 输出提示语并从键盘读入一行字符串（可含空格），自动去掉行尾回车 */
 void inputLine(const char *prompt, char *buf, int size);
+
+/* 输出提示语并读入密码（交互终端下以 * 号掩码显示，支持退格；非交互重定向时自动退回行读取） */
+void inputPassword(const char *prompt, char *buf, int size);
 
 /* 输出提示语并读入一个整数；输入不合法时会提示重新输入 */
 int inputInt(const char *prompt);
@@ -208,6 +225,12 @@ int returnBook(void);
 
 /* 显示全部借阅记录 */
 void listAllRecords(void);
+
+/* 开机主动预警看板：加载数据后自动统计并提示已逾期、今天到期和临期未还条数 */
+void showDueSummary(void);
+
+/* 临期与逾期催还清单：按应还日期升序、读者证号升序、书名字典序升序输出，并附读者电话 */
+void listDueAlerts(void);
 
 /* ================================================================
  * 九、统计与排行模块（stats.c，负责人：开发B）
